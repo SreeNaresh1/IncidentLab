@@ -27,7 +27,7 @@ These intentional failure scenarios are not vulnerabilities. Vulnerability repor
 We take the security of IncidentLab seriously. If you discover a potential security vulnerability, please report it responsibly:
 
 ### Preferred Method
-Submit a report privately using GitHub's **[Private Vulnerability Reporting](https://github.com/SreeNaresh1/ai-developer-toolkit/security/advisories/new)** feature.
+Submit a report privately using GitHub's **[Private Vulnerability Reporting](https://github.com/SreeNaresh1/IncidentLab/security/advisories/new)** feature.
 
 ### Alternative Method
 If you are unable to use GitHub Private Vulnerability Reporting, you can email the maintainer directly at:

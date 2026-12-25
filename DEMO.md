@@ -22,7 +22,7 @@ Before presenting:
 1. Docker Desktop is running (`docker info`).
 2. Terminal opened to `patterns/03-split-brain/` (or run from root).
 3. Browser tab open to Grafana: `http://localhost:3002` (anonymous access, no login needed).
-4. Browser tab open to GitHub Actions: `https://github.com/SreeNaresh1/ai-developer-toolkit/actions`.
+4. Browser tab open to GitHub Actions: `https://github.com/SreeNaresh1/IncidentLab/actions`.
 
 ```bash
 cd patterns/03-split-brain

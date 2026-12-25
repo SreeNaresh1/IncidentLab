@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" role="img" aria-label="IncidentLab verified BREAK vs FIX results across Thundering Herd, Cascading Retry Storm, and Split-Brain">
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .card { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+      .title { font: 700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #f0f6fc; }
+      .subtitle { font: 400 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #8b949e; }
+      .card-tag { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #7d8590; letter-spacing: 0.6px; }
+      .card-title { font: 700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #f0f6fc; }
+      .mitigation { font: 400 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #8b949e; }
+      .metric-lbl { font: 600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #c9d1d9; }
+      .bar-bg { fill: #21262d; }
+      .bar-break { fill: #f85149; }
+      .bar-fix { fill: #3fb950; }
+      .bar-base { fill: #58a6ff; }
+      .val-break { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #ff7b72; }
+      .val-fix { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #56d364; }
+      .val-base { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #79c0ff; }
+      .pill { fill: #12261e; stroke: #238636; stroke-width: 1; }
+      .pill-txt { font: 700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #56d364; }
+      .legend-txt { font: 400 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8b949e; }
+      .foot { font: 400 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #6e7681; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="310" rx="12"/>
+
+  <!-- Header -->
+  <text class="title" x="28" y="36">IncidentLab — Verified BREAK vs. FIX Results</text>
+  <text class="subtitle" x="28" y="55">Real measurements from Docker Compose + k6 + Prometheus runs (patterns/*/results/RESULT.md)</text>
+
+  <!-- Legend -->
+  <rect class="bar-base" x="665" y="27" width="10" height="10" rx="2"/>
+  <text class="legend-txt" x="680" y="36">BASELINE</text>
+  <rect class="bar-break" x="756" y="27" width="10" height="10" rx="2"/>
+  <text class="legend-txt" x="771" y="36">BREAK</text>
+  <rect class="bar-fix" x="826" y="27" width="10" height="10" rx="2"/>
+  <text class="legend-txt" x="841" y="36">FIX</text>
+
+  <!-- Card 1: Thundering Herd -->
+  <g transform="translate(28, 76)">
+    <rect class="card" width="290" height="196" rx="8"/>
+    <text class="card-tag" x="16" y="24">PATTERN 01 · CACHE</text>
+    <rect class="pill" x="192" y="11" width="82" height="19" rx="9.5"/>
+    <text class="pill-txt" x="233" y="24" text-anchor="middle">PASS 5/5</text>
+    <text class="card-title" x="16" y="46">Thundering Herd</text>
+    <text class="mitigation" x="16" y="63">Fix: Singleflight mutex collapsing</text>
+
+    <!-- Metric A: DB Origin Queries -->
+    <text class="metric-lbl" x="16" y="90">Origin DB queries (total)</text>
+    <rect class="bar-bg" x="16" y="98" width="188" height="11" rx="3"/>
+    <rect class="bar-break" x="16" y="98" width="188" height="11" rx="3"/>
+    <text class="val-break" x="212" y="108">1,152</text>
+
+    <rect class="bar-bg" x="16" y="114" width="188" height="11" rx="3"/>
+    <rect class="bar-fix" x="16" y="114" width="4" height="11" rx="2"/>
+    <text class="val-fix" x="212" y="124">7 (-99.4%)</text>
+
+    <!-- Metric B: P99 Latency -->
+    <text class="metric-lbl" x="16" y="145">P99 Latency (ms)</text>
+    <rect class="bar-bg" x="16" y="152" width="188" height="9" rx="2.5"/>
+    <rect class="bar-base" x="16" y="152" width="28" height="9" rx="2.5"/>
+    <text class="val-base" x="212" y="160">153 ms</text>
+
+    <rect class="bar-bg" x="16" y="165" width="188" height="9" rx="2.5"/>
+    <rect class="bar-break" x="16" y="165" width="188" height="9" rx="2.5"/>
+    <text class="val-break" x="212" y="173">1,036 ms</text>
+
+    <rect class="bar-bg" x="16" y="178" width="188" height="9" rx="2.5"/>
+    <rect class="bar-fix" x="16" y="178" width="20" height="9" rx="2.5"/>
+    <text class="val-fix" x="212" y="186">111 ms</text>
+  </g>
+
+  <!-- Card 2: Cascading Retry Storm -->
+  <g transform="translate(335, 76)">
+    <rect class="card" width="290" height="196" rx="8"/>
+    <text class="card-tag" x="16" y="24">PATTERN 02 · QUEUING</text>
+    <rect class="pill" x="192" y="11" width="82" height="19" rx="9.5"/>
+    <text class="pill-txt" x="233" y="24" text-anchor="middle">PASS 4/4</text>
+    <text class="card-title" x="16" y="46">Cascading Retry Storm</text>
+    <text class="mitigation" x="16" y="63">Fix: Circuit breaker + jittered backoff</text>
+
+    <!-- Metric A: Retry attempts -->
+    <text class="metric-lbl" x="16" y="90">Retry attempts (total)</text>
+    <rect class="bar-bg" x="16" y="98" width="180" height="11" rx="3"/>
+    <rect class="bar-break" x="16" y="98" width="180" height="11" rx="3"/>
+    <text class="val-break" x="204" y="108">13,476</text>
+
+    <rect class="bar-bg" x="16" y="114" width="180" height="11" rx="3"/>
+    <rect class="bar-fix" x="16" y="114" width="4" height="11" rx="2"/>
+    <text class="val-fix" x="204" y="124">34 (-99.7%)</text>
+
+    <!-- Metric B: Peak queue at C -->
+    <text class="metric-lbl" x="16" y="145">Peak outstanding at Service C</text>
+    <rect class="bar-bg" x="16" y="152" width="180" height="9" rx="2.5"/>
+    <rect class="bar-base" x="16" y="152" width="3" height="9" rx="1.5"/>
+    <text class="val-base" x="204" y="160">8 req</text>
+
+    <rect class="bar-bg" x="16" y="165" width="180" height="9" rx="2.5"/>
+    <rect class="bar-break" x="16" y="165" width="180" height="9" rx="2.5"/>
+    <text class="val-break" x="204" y="173">14,067</text>
+
+    <rect class="bar-bg" x="16" y="178" width="180" height="9" rx="2.5"/>
+    <rect class="bar-fix" x="16" y="178" width="4" height="9" rx="1.5"/>
+    <text class="val-fix" x="204" y="186">13 req</text>
+  </g>
+
+  <!-- Card 3: Split-Brain -->
+  <g transform="translate(642, 76)">
+    <rect class="card" width="290" height="196" rx="8"/>
+    <text class="card-tag" x="16" y="24">PATTERN 03 · CONSENSUS</text>
+    <rect class="pill" x="192" y="11" width="82" height="19" rx="9.5"/>
+    <text class="pill-txt" x="233" y="24" text-anchor="middle">PASS 7/7</text>
+    <text class="card-title" x="16" y="46">Split-Brain Partition</text>
+    <text class="mitigation" x="16" y="63">Fix: Witness quorum + fencing epoch</text>
+
+    <!-- Metric A: Divergent keys -->
+    <text class="metric-lbl" x="16" y="90">Conflicting / divergent keys</text>
+    <rect class="bar-bg" x="16" y="98" width="188" height="11" rx="3"/>
+    <rect class="bar-break" x="16" y="98" width="188" height="11" rx="3"/>
+    <text class="val-break" x="212" y="108">20 keys</text>
+
+    <rect class="bar-bg" x="16" y="114" width="188" height="11" rx="3"/>
+    <text class="val-fix" x="212" y="124">0 keys</text>
+
+    <!-- Metric B: Active leaders during partition -->
+    <text class="metric-lbl" x="16" y="145">Active leaders during partition</text>
+    <rect class="bar-bg" x="16" y="152" width="188" height="9" rx="2.5"/>
+    <rect class="bar-base" x="16" y="152" width="94" height="9" rx="2.5"/>
+    <text class="val-base" x="212" y="160">1 leader</text>
+
+    <rect class="bar-bg" x="16" y="165" width="188" height="9" rx="2.5"/>
+    <rect class="bar-break" x="16" y="165" width="188" height="9" rx="2.5"/>
+    <text class="val-break" x="212" y="173">2 leaders</text>
+
+    <rect class="bar-bg" x="16" y="178" width="188" height="9" rx="2.5"/>
+    <rect class="bar-fix" x="16" y="178" width="94" height="9" rx="2.5"/>
+    <text class="val-fix" x="212" y="186">1 leader</text>
+  </g>
+
+  <!-- Footer -->
+  <text class="foot" x="28" y="294">./run.sh (baseline)  →  ./break.sh (inject real fault)  →  observe in Grafana  →  ./fix.sh (mitigate)  →  ./verify.sh (PASS / FAIL / INVALID)</text>
+</svg>
