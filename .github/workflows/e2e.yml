@@ -6,10 +6,7 @@ on:
       - "patterns/**"
       - "tools/**"
       - ".github/workflows/e2e.yml"
-  pull_request:
-    paths:
-      - "patterns/**"
-      - "tools/**"
+  pull_request: {}
   schedule:
     # Catches drift even when nobody's touched the code — e.g. a pinned
     # image tag getting pulled from its registry, or a failure mechanism
@@ -17,8 +14,98 @@ on:
     - cron: "0 6 * * 1" # Mondays 06:00 UTC
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      thundering_herd: ${{ steps.filter.outputs.thundering_herd }}
+      cascading_retry_storm: ${{ steps.filter.outputs.cascading_retry_storm }}
+      split_brain: ${{ steps.filter.outputs.split_brain }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run static checks
+        run: python3 tools/lib/static_check.py
+
+      - name: Detect changed patterns
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          run_p01=false
+          run_p02=false
+          run_p03=false
+
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            run_p01=true
+            run_p02=true
+            run_p03=true
+          else
+            changed=""
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+                changed="$(git diff --name-only HEAD^1 HEAD)"
+              elif [ -n "$BASE_SHA" ] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+                changed="$(git diff --name-only "${BASE_SHA}...HEAD")"
+              else
+                run_p01=true
+                run_p02=true
+                run_p03=true
+              fi
+            elif [ "$EVENT_NAME" = "push" ]; then
+              if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+                run_p01=true
+                run_p02=true
+                run_p03=true
+              else
+                changed="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA")"
+              fi
+            fi
+
+            if [ -n "$changed" ]; then
+              echo "Changed files:"
+              echo "$changed"
+              while IFS= read -r file; do
+                case "$file" in
+                  tools/*|.github/workflows/e2e.yml)
+                    run_p01=true
+                    run_p02=true
+                    run_p03=true
+                    ;;
+                  patterns/01-thundering-herd/*)
+                    run_p01=true
+                    ;;
+                  patterns/02-cascading-retry-storm/*)
+                    run_p02=true
+                    ;;
+                  patterns/03-split-brain/*)
+                    run_p03=true
+                    ;;
+                esac
+              done <<< "$changed"
+            fi
+          fi
+
+          {
+            echo "thundering_herd=$run_p01"
+            echo "cascading_retry_storm=$run_p02"
+            echo "split_brain=$run_p03"
+          } >> "$GITHUB_OUTPUT"
+
   thundering-herd:
+    needs: changes
+    if: needs.changes.outputs.thundering_herd == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -46,6 +133,8 @@ jobs:
         run: docker compose down -v
 
   cascading-retry-storm:
+    needs: changes
+    if: needs.changes.outputs.cascading_retry_storm == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -73,6 +162,8 @@ jobs:
         run: docker compose down -v
 
   split-brain:
+    needs: changes
+    if: needs.changes.outputs.split_brain == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
